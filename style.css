@@ -9,3 +9,114 @@
 .observation-card .feedback{min-height:30px}
 .video-note{margin-top:14px;padding:12px 15px;border:1px solid #28536a;border-radius:9px;background:#0d2b40;color:#a9c4d6;font-size:11px}
 @media(max-width:700px){.observation-cards{grid-template-columns:1fr}}
+
+/* ===== TRẠM 03: CHẠM ĐÚNG BỘ PHẬN DAO ĐỘNG ===== */
+
+.touch-instruction {
+  padding: 16px;
+  margin: 20px 0;
+  border: 1px solid #267b83;
+  border-radius: 14px;
+  color: #65e0d0;
+  background: rgba(21, 115, 125, .15);
+}
+
+.touch-card {
+  text-align: center;
+  overflow: hidden;
+}
+
+.instrument-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 20px 0;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #0b263a;
+  border: 1px solid #31556c;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.instrument-stage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  padding: 8px;
+  pointer-events: none;
+  transition: filter .25s;
+}
+
+/* Vùng chạm đúng: trong suốt, không hiện khung */
+.hotspot {
+  position: absolute;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid #65e0d0;
+  outline-offset: 3px;
+}
+
+/* Vị trí vùng dây đàn */
+.guitar-strings {
+  left: 22%;
+  top: 35%;
+  width: 70%;
+  height: 25%;
+  border-radius: 8px;
+}
+
+/* Vị trí mặt trống */
+.drum-head {
+  left: 17%;
+  top: 10%;
+  width: 66%;
+  height: 62%;
+  border-radius: 50%;
+}
+
+/* Vị trí màng loa */
+.speaker-cone {
+  left: 25%;
+  top: 15%;
+  width: 50%;
+  height: 65%;
+  border-radius: 50%;
+}
+
+/* Hiệu ứng rung khi chạm đúng */
+.instrument-stage.is-vibrating img {
+  animation: instrumentVibration .12s infinite alternate;
+  filter: brightness(1.25);
+}
+
+.instrument-stage.is-vibrating {
+  border-color: #55e8d5;
+  box-shadow: 0 0 18px rgba(85, 232, 213, .3);
+}
+
+@keyframes instrumentVibration {
+  from { transform: translateX(-1px); }
+  to { transform: translateX(1px); }
+}
+
+.touch-card .feedback {
+  min-height: 28px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .instrument-stage {
+    aspect-ratio: 4 / 3;
+  }
+}
