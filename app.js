@@ -395,24 +395,89 @@ document.querySelectorAll('.check').forEach(button => {
 // ------------------------------------------------------------
 // TRẠM 03: TƯƠNG TÁC VỚI NHẠC CỤ
 // ------------------------------------------------------------
+// Đường dẫn âm thanh
+const touchSounds = {
+  guitar: 'assets/Tieng-dan-ghita.mp3',
+  drum: 'assets/Tieng-trong.mp3',
+  speaker: 'assets/Tieng-loa.mp3'
+};
 
-document.querySelectorAll('.instrument').forEach(button => {
-  button.onclick = () => {
-    const instruments = { guitar, drum, speaker };
-    const playInstrument = instruments[button.dataset.sound];
+let touchAudio = null;
+let touchTimer = null;
 
-    if (playInstrument) {
-      playInstrument();
-      button.animate(
-        [
-          { filter: 'brightness(1)' },
-          { filter: 'brightness(1.8)' },
-          { filter: 'brightness(1)' }
-        ],
-        { duration: 450 }
-      );
-    }
+function stopTouchAudio() {
+  if (touchAudio) {
+    touchAudio.pause();
+    touchAudio.currentTime = 0;
+    touchAudio = null;
+  }
+
+  clearTimeout(touchTimer);
+
+  document.querySelectorAll('.instrument-stage')
+    .forEach(stage => {
+      stage.classList.remove('is-vibrating');
+    });
+}
+
+function playTouchSound(type, stage) {
+  stopTouchAudio();
+
+  const file = touchSounds[type];
+  if (!file) return;
+
+  touchAudio = new Audio(file);
+  touchAudio.volume = 1;
+
+  stage.classList.add('is-vibrating');
+
+  const feedback = stage.parentElement.querySelector('.feedback');
+
+  feedback.textContent = '✓ Chính xác! Em đã chạm đúng bộ phận dao động.';
+  feedback.style.color = '#65e0b0';
+
+  touchAudio.onended = () => {
+    stage.classList.remove('is-vibrating');
   };
+
+  touchAudio.onerror = () => {
+    stage.classList.remove('is-vibrating');
+    feedback.textContent = 'Không tải được âm thanh. Hãy kiểm tra tệp MP3.';
+    feedback.style.color = '#ffad8e';
+  };
+
+  touchAudio.play().catch(error => {
+    console.error('Lỗi phát âm thanh:', error);
+    stage.classList.remove('is-vibrating');
+    feedback.textContent = 'Không thể phát âm thanh. Em hãy thử lại.';
+    feedback.style.color = '#ffad8e';
+  });
+}
+
+// Xử lý thao tác chạm
+document.querySelectorAll('.instrument-stage').forEach(stage => {
+
+  const feedback = stage.parentElement.querySelector('.feedback');
+
+  // Chạm đúng bộ phận
+  stage.querySelector('.hotspot').addEventListener('click', event => {
+    event.stopPropagation();
+
+    const type = stage.dataset.instrument;
+
+    playTouchSound(type, stage);
+  });
+
+  // Chạm sai vị trí
+  stage.addEventListener('click', () => {
+    stopTouchAudio();
+
+    feedback.textContent =
+      '✗ Chưa đúng! Em hãy tìm bộ phận đang dao động nhé.';
+
+    feedback.style.color = '#ffad8e';
+  });
+
 });
 
 // ------------------------------------------------------------
