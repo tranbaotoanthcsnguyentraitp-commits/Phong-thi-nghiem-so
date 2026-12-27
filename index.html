@@ -10,7 +10,81 @@
 <article class="panel observation-card"><div class="video-frame"><video class="observation-video" controls playsinline preload="metadata" loop><source src="assets/Day-dan.mp4" type="video/mp4">Trình duyệt không hỗ trợ video.</video><span class="video-caption">Quan sát dây đàn rung sau khi gảy</span></div><h3>Tiếng đàn ghita</h3><p>Khi gảy đàn, bộ phận nào dao động tạo ra âm?</p><input data-answer="dây đàn|sợi dây đàn|dây" placeholder="Nhập bộ phận dao động"><button class="check">Kiểm tra</button><p class="feedback" aria-live="polite"></p></article>
 <article class="panel observation-card"><div class="video-frame"><video class="observation-video" controls playsinline preload="metadata" loop><source src="assets/La-cay.mp4" type="video/mp4">Trình duyệt không hỗ trợ video.</video><span class="video-caption">Quan sát cành và lá đung đưa trong gió</span></div><h3>Tiếng lá cây xào xạc</h3><p>Khi có tiếng lá cây xào xạc, bộ phận nào đang chuyển động, va chạm?</p><input data-answer="lá cây|cành lá|lá|cành cây" placeholder="Nhập bộ phận chuyển động"><button class="check">Kiểm tra</button><p class="feedback" aria-live="polite"></p></article>
 </div><p class="video-note">Mẹo quan sát: nhấn nút phát để xem video và bật âm thanh bằng biểu tượng loa trên thanh điều khiển. Có thể tạm dừng hoặc xem lại để nhận ra bộ phận đang dao động.</p></section>
-<section id="z3" class="zone"><small class="eyebrow">TRẠM 03 / TƯƠNG TÁC</small><h2>Chạm đúng – âm thanh vang lên</h2><p>Nhấn trực tiếp vào bộ phận được yêu cầu để nghe âm thanh.</p><div class="cards touch">
+
+<section id="z3" class="zone">
+  <small class="eyebrow">TRẠM 03 / TƯƠNG TÁC</small>
+  <h2>Chạm đúng – âm thanh vang lên</h2>
+  <p>Hãy chạm chính xác vào bộ phận đang dao động. Chạm sai vị trí sẽ không phát ra âm thanh.</p>
+
+  <div class="touch-instruction">
+    ✋ Nhiệm vụ: Tìm đúng bộ phận tạo ra âm thanh!
+  </div>
+
+  <div class="cards touch">
+
+    <!-- THÍ NGHIỆM A: ĐÀN GHITA -->
+    <article class="panel touch-card">
+      <span class="tag">THỬ NGHIỆM A</span>
+      <h3>Đàn ghita</h3>
+      <p>Chạm vào một trong các dây đàn.</p>
+
+      <div class="instrument-stage" data-instrument="guitar">
+        <img src="assets/guitar-real.jpg"
+             alt="Đàn ghita thực tế"
+             draggable="false">
+
+        <button class="hotspot guitar-strings"
+                data-correct="true"
+                aria-label="Chạm vào dây đàn"></button>
+      </div>
+
+      <div class="feedback" aria-live="polite"></div>
+      <small>Bộ phận dao động: dây đàn</small>
+    </article>
+
+    <!-- THÍ NGHIỆM B: TRỐNG -->
+    <article class="panel touch-card">
+      <span class="tag">THỬ NGHIỆM B</span>
+      <h3>Trống</h3>
+      <p>Chạm vào chính giữa mặt trống.</p>
+
+      <div class="instrument-stage" data-instrument="drum">
+        <img src="assets/drum-real.jpg"
+             alt="Mặt trống thực tế"
+             draggable="false">
+
+        <button class="hotspot drum-head"
+                data-correct="true"
+                aria-label="Chạm vào mặt trống"></button>
+      </div>
+
+      <div class="feedback" aria-live="polite"></div>
+      <small>Bộ phận dao động: mặt trống</small>
+    </article>
+
+    <!-- THÍ NGHIỆM C: LOA -->
+    <article class="panel touch-card">
+      <span class="tag">THỬ NGHIỆM C</span>
+      <h3>Loa phát thanh</h3>
+      <p>Chạm vào màng loa.</p>
+
+      <div class="instrument-stage" data-instrument="speaker">
+        <img src="assets/speaker-real.jpg"
+             alt="Màng loa thực tế"
+             draggable="false">
+
+        <button class="hotspot speaker-cone"
+                data-correct="true"
+                aria-label="Chạm vào màng loa"></button>
+      </div>
+
+      <div class="feedback" aria-live="polite"></div>
+      <small>Bộ phận dao động: màng loa</small>
+    </article>
+
+  </div>
+</section>
+<small class="eyebrow">TRẠM 03 / TƯƠNG TÁC</small><h2>Chạm đúng – âm thanh vang lên</h2><p>Nhấn trực tiếp vào bộ phận được yêu cầu để nghe âm thanh.</p><div class="cards touch">
 <article class="panel"><span class="tag">THỬ NGHIỆM A</span><h3>Đàn ghita</h3><p>Nhấn vào dây đàn</p><button class="instrument" data-sound="guitar"><span>🎸</span><b>NHẤN VÀO DÂY ĐÀN</b></button><small>Bộ phận dao động: dây đàn</small></article>
 <article class="panel"><span class="tag">THỬ NGHIỆM B</span><h3>Trống</h3><p>Nhấn vào mặt trống</p><button class="instrument" data-sound="drum"><span class="drumBig">🥁</span><b>NHẤN MẶT TRỐNG</b></button><small>Bộ phận dao động: mặt trống</small></article>
 <article class="panel"><span class="tag">THỬ NGHIỆM C</span><h3>Loa phát thanh</h3><p>Nhấn vào màng loa</p><button class="instrument" data-sound="speaker"><span class="speaker">◉</span><b>NHẤN MÀNG LOA</b></button><small>Bộ phận dao động: màng loa</small></article></div></section>
