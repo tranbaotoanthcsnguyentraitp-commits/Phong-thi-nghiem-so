@@ -1,27 +1,528 @@
-const $=id=>document.getElementById(id);let audio=null,task=0,done=new Set();const names=['nước chảy','ve kêu','đàn ghita','tiếng sáo'];
-function ac(){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}
-function noise(c,d){let b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return b}
-function water(){let c=ac(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise(c,2);f.type='lowpass';f.frequency.value=950;g.gain.value=.22;s.connect(f).connect(g).connect(c.destination);s.start();s.stop(c.currentTime+2)}
-function cicada(){let c=ac(),o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type='sawtooth';o.frequency.value=4200;g.gain.value=.025;l.frequency.value=28;lg.gain.value=.025;l.connect(lg).connect(g.gain);o.connect(g).connect(c.destination);o.start();l.start();o.stop(c.currentTime+1.8);l.stop(c.currentTime+1.8)}
-function guitar(){let c=ac();[196,247,294].forEach((hz)=>{let o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.3);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.3)})}
-function flute(){let c=ac(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(523,c.currentTime);o.frequency.linearRampToValueAtTime(659,c.currentTime+.5);g.gain.setValueAtTime(.001,c.currentTime);g.gain.linearRampToValueAtTime(.15,c.currentTime+.1);g.gain.setValueAtTime(.15,c.currentTime+1);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.55)}
-function drum(){let c=ac(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise(c,.4);f.type='lowpass';f.frequency.value=180;g.gain.setValueAtTime(.7,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.4);s.connect(f).connect(g).connect(c.destination);s.start();s.stop(c.currentTime+.4)}
-function speaker(){let c=ac(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=440;g.gain.setValueAtTime(.001,c.currentTime);g.gain.linearRampToValueAtTime(.1,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.62)}
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();let n=$('name').value.trim().replace(/\s+/g,' '),cl=$('class').value.trim();if(n.length<3){$('loginError').textContent='Em hãy nhập đầy đủ họ và tên.';return}if(!/^7\/(?:[1-9]|1\d|20)$/.test(cl)){$('loginError').textContent='Lớp phải có dạng 7/x, với x từ 1 đến 20. Ví dụ 7/5.';return}$('hello').textContent=n;$('className').textContent=cl;$('login').classList.add('hidden');$('lab').classList.remove('hidden');window.scrollTo(0,0)});
-$('change').onclick=()=>{$('lab').classList.add('hidden');$('login').classList.remove('hidden')};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('active',z.id===b.dataset.zone));if(b.dataset.zone==='z4')draw()});
-function showTask(){$('count').textContent='MẪU ÂM '+String(task+1).padStart(2,'0')+' / 04';$('prompt').textContent='Mẫu âm thanh số '+String(task+1).padStart(2,'0');$('soundAnswer').value='';$('soundFeedback').textContent=''}
-$('playMystery').onclick=()=>{[water,cicada,guitar,flute][task]();$('playMystery').textContent='↻';setTimeout(()=>$('playMystery').textContent='▶',450)};
-$('checkSound').onclick=()=>{let v=$('soundAnswer').value.toLocaleLowerCase('vi').trim(),aliases=[['nước','nước chảy','tiếng nước'],['ve','ve kêu','tiếng ve'],['ghita','guitar','đàn ghita','tiếng đàn','đàn'],['sáo','tiếng sáo']];if(aliases[task].some(a=>v.includes(a))){done.add(task);$('soundFeedback').textContent='✓ Chính xác! Em đã nhận biết đúng âm thanh.';$('soundFeedback').style.color='#65e0b0';$('progress').style.width=(done.size/4*100)+'%';if(done.size===4){$('prompt').textContent='Hoàn thành 4/4 âm thanh!';$('soundFeedback').textContent='🎉 Xuất sắc! Em đã nhận biết đủ bốn âm thanh.';task=0}else{task=(task+1)%4;setTimeout(showTask,1000)}}else{$('soundFeedback').textContent='Chưa chính xác. Em hãy nghe lại và thử thêm nhé.';$('soundFeedback').style.color='#ffad8e'}};
-document.querySelectorAll('.check').forEach(b=>b.onclick=()=>{let card=b.closest('article'),i=card.querySelector('input'),f=card.querySelector('.feedback'),v=i.value.toLocaleLowerCase('vi').trim(),a=i.dataset.answer.split('|');if(a.some(x=>v===x||v.includes(x))){f.textContent='✓ Chính xác! Em đã xác định đúng bộ phận dao động.';f.style.color='#65e0b0'}else{f.textContent='Em quan sát lại hình và thử suy nghĩ xem bộ phận nào đang rung nhé.';f.style.color='#ffad8e'}});
-document.querySelectorAll('.instrument').forEach(b=>b.onclick=()=>{({guitar,drum,speaker}[b.dataset.sound])();b.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:450})});
-let cv=$('wave'),cx=cv.getContext('2d');function draw(){let w=cv.width,h=cv.height,a=+$('amp').value/100,f=+$('freq').value;cx.clearRect(0,0,w,h);cx.fillStyle='#061a29';cx.fillRect(0,0,w,h);cx.strokeStyle='#18394c';cx.lineWidth=1;for(let x=0;x<=w;x+=50){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,h);cx.stroke()}for(let y=0;y<=h;y+=34){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke()}cx.strokeStyle='#3d7180';cx.setLineDash([7,7]);cx.beginPath();cx.moveTo(0,h/2);cx.lineTo(w,h/2);cx.stroke();cx.setLineDash([]);cx.shadowBlur=12;cx.shadowColor='#53e5d2';cx.strokeStyle='#66e9d4';cx.lineWidth=4;cx.beginPath();for(let x=0;x<=w;x++){let y=h/2-Math.sin(x/w*Math.PI*2*f)*a*h*.39;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();cx.shadowBlur=0;$('ampValue').textContent=Math.round(a*100)+'%';$('freqValue').textContent=f;$('readout').textContent='BIÊN ĐỘ '+Math.round(a*100)+'% · TẦN SỐ '+f+' Hz'}
-$('amp').oninput=draw;$('freq').oninput=draw;window.onresize=draw;$('playTone').onclick=()=>{let c=ac(),o=c.createOscillator(),g=c.createGain(),a=+$('amp').value/100,f=+$('freq').value;o.type='sine';o.frequency.value=220+f*45;g.gain.setValueAtTime(.001,c.currentTime);g.gain.linearRampToValueAtTime(a*.2,c.currentTime+.08);g.gain.setValueAtTime(a*.2,c.currentTime+1);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.3);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.35)};draw();
-// Trạm 02: chỉ phát một video tại một thời điểm để học sinh dễ tập trung.
-document.querySelectorAll('.observation-video').forEach(video=>{
-  video.addEventListener('play',()=>{
-    document.querySelectorAll('.observation-video').forEach(other=>{
-      if(other!==video) other.pause();
+// ============================================================
+// PHÒNG THÍ NGHIỆM SỐ - KHTN 7: ÂM THANH
+// Trạm 01 dùng 4 bản ghi MP3 thực tế trong thư mục assets.
+// Trạm 03 và Trạm 04 vẫn sử dụng Web Audio API như mã gốc.
+// ============================================================
+
+const $ = id => document.getElementById(id);
+
+let audio = null;
+let task = 0;
+let done = new Set();
+let currentRecording = null;
+
+const soundFiles = [
+  'assets/Tieng-nuoc-chay.mp3',
+  'assets/Tieng-ve-keu.mp3',
+  'assets/Tieng-dan-ghita.mp3',
+  'assets/Tieng-sao.mp3'
+];
+
+// ------------------------------------------------------------
+// ÂM THANH ĐIỆN TỬ DÙNG CHO TRẠM 03 VÀ TRẠM 04
+// Không dùng các hàm water/cicada/guitar/flute để phát Trạm 01.
+// ------------------------------------------------------------
+
+function ac() {
+  if (!audio) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      throw new Error('Trình duyệt không hỗ trợ Web Audio API.');
+    }
+    audio = new AudioContextClass();
+  }
+
+  if (audio.state === 'suspended') {
+    audio.resume();
+  }
+
+  return audio;
+}
+
+function noise(c, duration) {
+  const buffer = c.createBuffer(1, Math.floor(c.sampleRate * duration), c.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < data.length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  return buffer;
+}
+
+// Các hàm mô phỏng âm thanh cũ được giữ lại để không làm ảnh hưởng
+// đến các phần khác nếu mã nguồn hoặc giao diện còn tham chiếu đến chúng.
+function water() {
+  const c = ac();
+  const source = c.createBufferSource();
+  const filter = c.createBiquadFilter();
+  const gain = c.createGain();
+
+  source.buffer = noise(c, 2);
+  filter.type = 'lowpass';
+  filter.frequency.value = 950;
+  gain.gain.value = 0.22;
+
+  source.connect(filter).connect(gain).connect(c.destination);
+  source.start();
+  source.stop(c.currentTime + 2);
+}
+
+function cicada() {
+  const c = ac();
+  const oscillator = c.createOscillator();
+  const gain = c.createGain();
+  const lfo = c.createOscillator();
+  const lfoGain = c.createGain();
+
+  oscillator.type = 'sawtooth';
+  oscillator.frequency.value = 4200;
+  gain.gain.value = 0.025;
+  lfo.frequency.value = 28;
+  lfoGain.gain.value = 0.025;
+
+  lfo.connect(lfoGain).connect(gain.gain);
+  oscillator.connect(gain).connect(c.destination);
+
+  oscillator.start();
+  lfo.start();
+  oscillator.stop(c.currentTime + 1.8);
+  lfo.stop(c.currentTime + 1.8);
+}
+
+function guitar() {
+  const c = ac();
+
+  [196, 247, 294].forEach(hz => {
+    const oscillator = c.createOscillator();
+    const gain = c.createGain();
+
+    oscillator.type = 'triangle';
+    oscillator.frequency.value = hz;
+    gain.gain.setValueAtTime(0.15, c.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1.3);
+
+    oscillator.connect(gain).connect(c.destination);
+    oscillator.start();
+    oscillator.stop(c.currentTime + 1.3);
+  });
+}
+
+function flute() {
+  const c = ac();
+  const oscillator = c.createOscillator();
+  const gain = c.createGain();
+
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(523, c.currentTime);
+  oscillator.frequency.linearRampToValueAtTime(659, c.currentTime + 0.5);
+  gain.gain.setValueAtTime(0.001, c.currentTime);
+  gain.gain.linearRampToValueAtTime(0.15, c.currentTime + 0.1);
+  gain.gain.setValueAtTime(0.15, c.currentTime + 1);
+  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1.5);
+
+  oscillator.connect(gain).connect(c.destination);
+  oscillator.start();
+  oscillator.stop(c.currentTime + 1.55);
+}
+
+function drum() {
+  const c = ac();
+  const source = c.createBufferSource();
+  const filter = c.createBiquadFilter();
+  const gain = c.createGain();
+
+  source.buffer = noise(c, 0.4);
+  filter.type = 'lowpass';
+  filter.frequency.value = 180;
+  gain.gain.setValueAtTime(0.7, c.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
+
+  source.connect(filter).connect(gain).connect(c.destination);
+  source.start();
+  source.stop(c.currentTime + 0.4);
+}
+
+function speaker() {
+  const c = ac();
+  const oscillator = c.createOscillator();
+  const gain = c.createGain();
+
+  oscillator.type = 'square';
+  oscillator.frequency.value = 440;
+  gain.gain.setValueAtTime(0.001, c.currentTime);
+  gain.gain.linearRampToValueAtTime(0.1, c.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6);
+
+  oscillator.connect(gain).connect(c.destination);
+  oscillator.start();
+  oscillator.stop(c.currentTime + 0.62);
+}
+
+// ------------------------------------------------------------
+// QUẢN LÝ BẢN GHI ÂM THỰC TẾ - TRẠM 01
+// ------------------------------------------------------------
+
+function stopRecording() {
+  if (currentRecording) {
+    currentRecording.pause();
+
+    try {
+      currentRecording.currentTime = 0;
+    } catch (error) {
+      // Bỏ qua trường hợp trình duyệt chưa tải metadata.
+    }
+
+    currentRecording.onended = null;
+    currentRecording.onerror = null;
+    currentRecording = null;
+  }
+
+  const playButton = $('playMystery');
+  if (playButton) {
+    playButton.textContent = '▶';
+  }
+}
+
+function showTask() {
+  $('count').textContent =
+    'MẪU ÂM ' + String(task + 1).padStart(2, '0') + ' / 04';
+
+  $('prompt').textContent =
+    'Mẫu âm thanh số ' + String(task + 1).padStart(2, '0');
+
+  $('soundAnswer').value = '';
+  $('soundFeedback').textContent = '';
+  $('soundFeedback').style.color = '';
+  $('playMystery').textContent = '▶';
+}
+
+$('playMystery').onclick = async () => {
+  // Nếu đang phát, nhấn lần nữa để tạm dừng.
+  if (currentRecording && !currentRecording.paused) {
+    currentRecording.pause();
+    $('playMystery').textContent = '▶';
+    $('soundFeedback').textContent = 'Đã tạm dừng. Nhấn phát để nghe tiếp.';
+    return;
+  }
+
+  // Nếu đã có bản ghi được tạm dừng, tiếp tục phát bản ghi đó.
+  if (currentRecording && currentRecording.paused &&
+      currentRecording.currentTime > 0 &&
+      !currentRecording.ended) {
+    try {
+      await currentRecording.play();
+      $('playMystery').textContent = 'Ⅱ';
+      $('soundFeedback').textContent = 'Đang phát âm thanh. Hãy lắng nghe!';
+      $('soundFeedback').style.color = '#65e0b0';
+    } catch (error) {
+      $('soundFeedback').textContent = 'Không thể phát âm thanh. Em hãy thử lại.';
+      $('soundFeedback').style.color = '#ffad8e';
+    }
+    return;
+  }
+
+  stopRecording();
+
+  const recording = new Audio(soundFiles[task]);
+  currentRecording = recording;
+  recording.preload = 'auto';
+  recording.volume = 1;
+
+  $('playMystery').textContent = '…';
+  $('soundFeedback').textContent = 'Đang tải âm thanh...';
+  $('soundFeedback').style.color = '';
+
+  recording.onended = () => {
+    if (currentRecording !== recording) return;
+
+    $('playMystery').textContent = '↻';
+    $('soundFeedback').textContent =
+      'Em hãy lắng nghe và nhận biết âm thanh nhé!';
+    $('soundFeedback').style.color = '#65e0b0';
+  };
+
+  recording.onerror = () => {
+    if (currentRecording !== recording) return;
+
+    $('playMystery').textContent = '▶';
+    $('soundFeedback').textContent =
+      'Không tải được âm thanh. Hãy kiểm tra tệp MP3 trong thư mục assets.';
+    $('soundFeedback').style.color = '#ffad8e';
+    currentRecording = null;
+  };
+
+  try {
+    await recording.play();
+
+    if (currentRecording === recording) {
+      $('playMystery').textContent = 'Ⅱ';
+      $('soundFeedback').textContent = 'Đang phát âm thanh. Hãy lắng nghe!';
+      $('soundFeedback').style.color = '#65e0b0';
+    }
+  } catch (error) {
+    if (currentRecording === recording) {
+      $('playMystery').textContent = '▶';
+      $('soundFeedback').textContent =
+        'Không thể phát âm thanh. Em hãy nhấn thử lại.';
+      $('soundFeedback').style.color = '#ffad8e';
+      currentRecording = null;
+    }
+  }
+};
+
+// ------------------------------------------------------------
+// ĐĂNG NHẬP HỌC SINH
+// ------------------------------------------------------------
+
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const name = $('name').value.trim().replace(/\s+/g, ' ');
+  const className = $('class').value.trim();
+
+  if (name.length < 3) {
+    $('loginError').textContent = 'Em hãy nhập đầy đủ họ và tên.';
+    return;
+  }
+
+  if (!/^7\/(?:[1-9]|1\d|20)$/.test(className)) {
+    $('loginError').textContent =
+      'Lớp phải có dạng 7/x, với x từ 1 đến 20. Ví dụ 7/5.';
+    return;
+  }
+
+  $('hello').textContent = name;
+  $('className').textContent = className;
+  $('login').classList.add('hidden');
+  $('lab').classList.remove('hidden');
+  window.scrollTo(0, 0);
+});
+
+$('change').onclick = () => {
+  stopRecording();
+  $('lab').classList.add('hidden');
+  $('login').classList.remove('hidden');
+};
+
+// ------------------------------------------------------------
+// CHUYỂN TRẠM
+// ------------------------------------------------------------
+
+document.querySelectorAll('.tab').forEach(button => {
+  button.onclick = () => {
+    stopRecording();
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.classList.toggle('active', tab === button);
+    });
+
+    document.querySelectorAll('.zone').forEach(zone => {
+      zone.classList.toggle('active', zone.id === button.dataset.zone);
+    });
+
+    if (button.dataset.zone === 'z4') {
+      draw();
+    }
+  };
+});
+
+// ------------------------------------------------------------
+// KIỂM TRA ĐÁP ÁN TRẠM 01
+// ------------------------------------------------------------
+
+$('checkSound').onclick = () => {
+  const value = $('soundAnswer').value.toLocaleLowerCase('vi').trim();
+
+  const aliases = [
+    ['nước chảy', 'tiếng nước', 'nước'],
+    ['ve kêu', 'tiếng ve', 'con ve', 've'],
+    ['đàn ghita', 'guitar', 'ghita', 'tiếng đàn', 'đàn'],
+    ['tiếng sáo', 'thổi sáo', 'sáo']
+  ];
+
+  if (aliases[task].some(answer => value.includes(answer))) {
+    done.add(task);
+    stopRecording();
+
+    $('soundFeedback').textContent =
+      '✓ Chính xác! Em đã nhận biết đúng âm thanh.';
+    $('soundFeedback').style.color = '#65e0b0';
+
+    $('progress').style.width = (done.size / 4 * 100) + '%';
+
+    if (done.size === 4) {
+      $('prompt').textContent = 'Hoàn thành 4/4 âm thanh!';
+      $('soundFeedback').textContent =
+        '🎉 Xuất sắc! Em đã nhận biết đủ bốn âm thanh.';
+      $('soundFeedback').style.color = '#65e0b0';
+      task = 0;
+    } else {
+      task = (task + 1) % 4;
+      setTimeout(showTask, 1000);
+    }
+  } else {
+    $('soundFeedback').textContent =
+      'Chưa chính xác. Em hãy nghe lại và thử thêm nhé.';
+    $('soundFeedback').style.color = '#ffad8e';
+  }
+};
+
+// ------------------------------------------------------------
+// KIỂM TRA ĐÁP ÁN TRẠM 02
+// ------------------------------------------------------------
+
+document.querySelectorAll('.check').forEach(button => {
+  button.onclick = () => {
+    const card = button.closest('article');
+    const input = card.querySelector('input');
+    const feedback = card.querySelector('.feedback');
+    const value = input.value.toLocaleLowerCase('vi').trim();
+    const answers = input.dataset.answer.split('|');
+
+    if (answers.some(answer => value === answer || value.includes(answer))) {
+      feedback.textContent =
+        '✓ Chính xác! Em đã xác định đúng bộ phận dao động.';
+      feedback.style.color = '#65e0b0';
+    } else {
+      feedback.textContent =
+        'Em quan sát lại hình và thử suy nghĩ xem bộ phận nào đang rung nhé.';
+      feedback.style.color = '#ffad8e';
+    }
+  };
+});
+
+// ------------------------------------------------------------
+// TRẠM 03: TƯƠNG TÁC VỚI NHẠC CỤ
+// ------------------------------------------------------------
+
+document.querySelectorAll('.instrument').forEach(button => {
+  button.onclick = () => {
+    const instruments = { guitar, drum, speaker };
+    const playInstrument = instruments[button.dataset.sound];
+
+    if (playInstrument) {
+      playInstrument();
+      button.animate(
+        [
+          { filter: 'brightness(1)' },
+          { filter: 'brightness(1.8)' },
+          { filter: 'brightness(1)' }
+        ],
+        { duration: 450 }
+      );
+    }
+  };
+});
+
+// ------------------------------------------------------------
+// TRẠM 04: MÁY ĐO SÓNG ÂM
+// ------------------------------------------------------------
+
+const cv = $('wave');
+const cx = cv.getContext('2d');
+
+function draw() {
+  const width = cv.width;
+  const height = cv.height;
+  const amplitude = +$('amp').value / 100;
+  const frequency = +$('freq').value;
+
+  cx.clearRect(0, 0, width, height);
+  cx.fillStyle = '#061a29';
+  cx.fillRect(0, 0, width, height);
+
+  cx.strokeStyle = '#18394c';
+  cx.lineWidth = 1;
+
+  for (let x = 0; x <= width; x += 50) {
+    cx.beginPath();
+    cx.moveTo(x, 0);
+    cx.lineTo(x, height);
+    cx.stroke();
+  }
+
+  for (let y = 0; y <= height; y += 34) {
+    cx.beginPath();
+    cx.moveTo(0, y);
+    cx.lineTo(width, y);
+    cx.stroke();
+  }
+
+  cx.strokeStyle = '#3d7180';
+  cx.setLineDash([7, 7]);
+  cx.beginPath();
+  cx.moveTo(0, height / 2);
+  cx.lineTo(width, height / 2);
+  cx.stroke();
+  cx.setLineDash([]);
+
+  cx.shadowBlur = 12;
+  cx.shadowColor = '#53e5d2';
+  cx.strokeStyle = '#66e9d4';
+  cx.lineWidth = 4;
+  cx.beginPath();
+
+  for (let x = 0; x <= width; x++) {
+    const y = height / 2 -
+      Math.sin(x / width * Math.PI * 2 * frequency) *
+      amplitude * height * 0.39;
+
+    if (x) {
+      cx.lineTo(x, y);
+    } else {
+      cx.moveTo(x, y);
+    }
+  }
+
+  cx.stroke();
+  cx.shadowBlur = 0;
+
+  $('ampValue').textContent = Math.round(amplitude * 100) + '%';
+  $('freqValue').textContent = frequency;
+  $('readout').textContent =
+    'BIÊN ĐỘ ' + Math.round(amplitude * 100) +
+    '% · TẦN SỐ ' + frequency + ' Hz';
+}
+
+$('amp').oninput = draw;
+$('freq').oninput = draw;
+window.addEventListener('resize', draw);
+
+$('playTone').onclick = () => {
+  const c = ac();
+  const oscillator = c.createOscillator();
+  const gain = c.createGain();
+  const amplitude = +$('amp').value / 100;
+  const frequency = +$('freq').value;
+
+  oscillator.type = 'sine';
+  oscillator.frequency.value = 220 + frequency * 45;
+
+  gain.gain.setValueAtTime(0.001, c.currentTime);
+  gain.gain.linearRampToValueAtTime(amplitude * 0.2, c.currentTime + 0.08);
+  gain.gain.setValueAtTime(amplitude * 0.2, c.currentTime + 1);
+  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1.3);
+
+  oscillator.connect(gain).connect(c.destination);
+  oscillator.start();
+  oscillator.stop(c.currentTime + 1.35);
+};
+
+// ------------------------------------------------------------
+// TRẠM 02: KHÔNG PHÁT ĐỒNG THỜI NHIỀU VIDEO
+// ------------------------------------------------------------
+
+document.querySelectorAll('.observation-video').forEach(video => {
+  video.addEventListener('play', () => {
+    document.querySelectorAll('.observation-video').forEach(other => {
+      if (other !== video) {
+        other.pause();
+      }
     });
   });
 });
+
+// Hiển thị mẫu âm thanh đầu tiên khi trang được tải.
+showTask();
+draw();
