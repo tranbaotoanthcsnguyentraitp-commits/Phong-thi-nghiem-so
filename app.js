@@ -1,7 +1,6 @@
 // ============================================================
 // PHÒNG THÍ NGHIỆM SỐ - KHTN 7: ÂM THANH
 // Trạm 01 dùng 4 bản ghi MP3 thực tế trong thư mục assets.
-// Trạm 03 và Trạm 04 vẫn sử dụng Web Audio API như mã gốc.
 // ============================================================
 
 const $ = id => document.getElementById(id);
@@ -19,10 +18,6 @@ const soundFiles = [
 ];
 
 // ------------------------------------------------------------
-// ÂM THANH ĐIỆN TỬ DÙNG CHO TRẠM 03 VÀ TRẠM 04
-// Không dùng các hàm water/cicada/guitar/flute để phát Trạm 01.
-// ------------------------------------------------------------
-
 function ac() {
   if (!audio) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -39,125 +34,14 @@ function ac() {
   return audio;
 }
 
-function noise(c, duration) {
-  const buffer = c.createBuffer(1, Math.floor(c.sampleRate * duration), c.sampleRate);
-  const data = buffer.getChannelData(0);
-
-  for (let i = 0; i < data.length; i++) {
-    data[i] = Math.random() * 2 - 1;
-  }
-
-  return buffer;
-}
 
 // Các hàm mô phỏng âm thanh cũ được giữ lại để không làm ảnh hưởng
 // đến các phần khác nếu mã nguồn hoặc giao diện còn tham chiếu đến chúng.
-function water() {
-  const c = ac();
-  const source = c.createBufferSource();
-  const filter = c.createBiquadFilter();
-  const gain = c.createGain();
 
-  source.buffer = noise(c, 2);
-  filter.type = 'lowpass';
-  filter.frequency.value = 950;
-  gain.gain.value = 0.22;
 
-  source.connect(filter).connect(gain).connect(c.destination);
-  source.start();
-  source.stop(c.currentTime + 2);
-}
 
-function cicada() {
-  const c = ac();
-  const oscillator = c.createOscillator();
-  const gain = c.createGain();
-  const lfo = c.createOscillator();
-  const lfoGain = c.createGain();
 
-  oscillator.type = 'sawtooth';
-  oscillator.frequency.value = 4200;
-  gain.gain.value = 0.025;
-  lfo.frequency.value = 28;
-  lfoGain.gain.value = 0.025;
 
-  lfo.connect(lfoGain).connect(gain.gain);
-  oscillator.connect(gain).connect(c.destination);
-
-  oscillator.start();
-  lfo.start();
-  oscillator.stop(c.currentTime + 1.8);
-  lfo.stop(c.currentTime + 1.8);
-}
-
-function guitar() {
-  const c = ac();
-
-  [196, 247, 294].forEach(hz => {
-    const oscillator = c.createOscillator();
-    const gain = c.createGain();
-
-    oscillator.type = 'triangle';
-    oscillator.frequency.value = hz;
-    gain.gain.setValueAtTime(0.15, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1.3);
-
-    oscillator.connect(gain).connect(c.destination);
-    oscillator.start();
-    oscillator.stop(c.currentTime + 1.3);
-  });
-}
-
-function flute() {
-  const c = ac();
-  const oscillator = c.createOscillator();
-  const gain = c.createGain();
-
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(523, c.currentTime);
-  oscillator.frequency.linearRampToValueAtTime(659, c.currentTime + 0.5);
-  gain.gain.setValueAtTime(0.001, c.currentTime);
-  gain.gain.linearRampToValueAtTime(0.15, c.currentTime + 0.1);
-  gain.gain.setValueAtTime(0.15, c.currentTime + 1);
-  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1.5);
-
-  oscillator.connect(gain).connect(c.destination);
-  oscillator.start();
-  oscillator.stop(c.currentTime + 1.55);
-}
-
-function drum() {
-  const c = ac();
-  const source = c.createBufferSource();
-  const filter = c.createBiquadFilter();
-  const gain = c.createGain();
-
-  source.buffer = noise(c, 0.4);
-  filter.type = 'lowpass';
-  filter.frequency.value = 180;
-  gain.gain.setValueAtTime(0.7, c.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
-
-  source.connect(filter).connect(gain).connect(c.destination);
-  source.start();
-  source.stop(c.currentTime + 0.4);
-}
-
-function speaker() {
-  const c = ac();
-  const oscillator = c.createOscillator();
-  const gain = c.createGain();
-
-  oscillator.type = 'square';
-  oscillator.frequency.value = 440;
-  gain.gain.setValueAtTime(0.001, c.currentTime);
-  gain.gain.linearRampToValueAtTime(0.1, c.currentTime + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6);
-
-  oscillator.connect(gain).connect(c.destination);
-  oscillator.start();
-  oscillator.stop(c.currentTime + 0.62);
-}
 
 // ------------------------------------------------------------
 // QUẢN LÝ BẢN GHI ÂM THỰC TẾ - TRẠM 01
