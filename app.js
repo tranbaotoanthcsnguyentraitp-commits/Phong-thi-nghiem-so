@@ -34,14 +34,8 @@ function ac() {
   return audio;
 }
 
-
 // Các hàm mô phỏng âm thanh cũ được giữ lại để không làm ảnh hưởng
 // đến các phần khác nếu mã nguồn hoặc giao diện còn tham chiếu đến chúng.
-
-
-
-
-
 
 // ------------------------------------------------------------
 // QUẢN LÝ BẢN GHI ÂM THỰC TẾ - TRẠM 01
@@ -665,4 +659,157 @@ window.addEventListener('resize', draw);
 
 // Hiển thị đồ thị sau khi bổ sung
 draw();
+
+
+// =====================================================
+// TRẠM 04: PHÁT ÂM THANH LIÊN TỤC - BẬT/TẮT
+// =====================================================
+
+let continuousOscillator = null;
+let continuousGain = null;
+let isTonePlaying = false;
+
+// Chuyển đổi giá trị độ to và độ cao
+function updateContinuousTone() {
+
+    if (!isTonePlaying || !continuousOscillator || !continuousGain) {
+        return;
+    }
+
+    const c = ac();
+
+    const amplitude = Number($('amp').value) / 100;
+    const frequency = Number($('freq').value);
+
+    // Điều chỉnh độ cao âm thanh
+    const targetFrequency = 220 + frequency * 45;
+
+    // Điều chỉnh độ to âm thanh
+    const targetVolume = amplitude * 0.2;
+
+    // Thay đổi mượt mà, tránh tiếng nổ khi kéo thanh
+    continuousOscillator.frequency.setTargetAtTime(
+        targetFrequency,
+        c.currentTime,
+        0.04
+    );
+
+    continuousGain.gain.setTargetAtTime(
+        targetVolume,
+        c.currentTime,
+        0.04
+    );
+}
+
+// Bật hoặc tắt âm thanh
+$('playTone').onclick = async () => {
+
+    const button = $('playTone');
+
+    // Nếu đang phát thì nhấn để tắt
+    if (isTonePlaying) {
+
+        isTonePlaying = false;
+
+        if (continuousGain && audio) {
+            continuousGain.gain.cancelScheduledValues(audio.currentTime);
+
+            continuousGain.gain.setTargetAtTime(
+                0,
+                audio.currentTime,
+                0.025
+            );
+        }
+
+        if (continuousOscillator) {
+            const oscillator = continuousOscillator;
+
+            continuousOscillator = null;
+            continuousGain = null;
+
+            setTimeout(() => {
+                try {
+                    oscillator.stop();
+                    oscillator.disconnect();
+                } catch (error) {
+                    // Bộ dao động đã dừng.
+                }
+            }, 150);
+        }
+
+        button.textContent = '▶ Nghe âm theo cài đặt';
+        button.classList.remove('playing');
+
+        return;
+    }
+
+    // Bật âm thanh
+    try {
+
+        const c = ac();
+
+        await c.resume();
+
+        continuousOscillator = c.createOscillator();
+        continuousGain = c.createGain();
+
+        const frequency = Number($('freq').value);
+        const amplitude = Number($('amp').value) / 100;
+
+        continuousOscillator.type = 'sine';
+
+        continuousOscillator.frequency.setValueAtTime(
+            220 + frequency * 45,
+            c.currentTime
+        );
+
+        continuousGain.gain.setValueAtTime(
+            0.001,
+            c.currentTime
+        );
+
+        continuousGain.gain.linearRampToValueAtTime(
+            amplitude * 0.2,
+            c.currentTime + 0.15
+        );
+
+        continuousOscillator.connect(continuousGain);
+        continuousGain.connect(c.destination);
+
+        continuousOscillator.start();
+
+        isTonePlaying = true;
+
+        button.textContent = '■ Tắt âm thanh';
+        button.classList.add('playing');
+
+    } catch (error) {
+
+        console.error('Không thể phát âm thanh:', error);
+
+        isTonePlaying = false;
+        button.textContent = '▶ Nghe âm theo cài đặt';
+
+        alert('Trình duyệt không thể phát âm thanh. Em hãy thử lại nhé!');
+    }
+};
+
+// Khi thay đổi độ to, âm thanh thay đổi ngay
+$('amp').addEventListener('input', updateContinuousTone);
+
+// Khi thay đổi độ cao, âm thanh thay đổi ngay
+$('freq').addEventListener('input', updateContinuousTone);
+
+// Dừng âm thanh khi chuyển sang trạm khác
+document.querySelectorAll('.tab').forEach(tab => {
+
+    tab.addEventListener('click', () => {
+
+        if (isTonePlaying && tab.dataset.zone !== 'z4') {
+            $('playTone').click();
+        }
+
+    });
+
+});
 
