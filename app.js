@@ -645,9 +645,9 @@ function draw() {
     $('freqValue').textContent = frequency + ' Hz';
 
     $('readout').textContent =
-        'BIÊN ĐỘ: ' + amplitudePercent +
-        '% (' + Math.round(amplitudePx))' +
-        '  ·  TẦN SỐ: ' + frequency + ' Hz';
+    'BIÊN ĐỘ: ' + amplitudePercent +
+    '% (' + Math.round(amplitudePx) + ')' +
+    '  ·  TẦN SỐ: ' + frequency + ' Hz';
 }
 
 // Cập nhật ngay khi học sinh kéo thanh điều chỉnh
