@@ -1,92 +1,299 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phòng thí nghiệm Âm thanh | THCS Nguyễn Trãi</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="brand"><img src="assets/logo-thcs-nguyen-trai.png" alt="Logo Trường THCS Nguyễn Trãi" onerror="this.style.display='none'"><div><b>TRƯỜNG THCS NGUYỄN TRÃI</b><small>PHÒNG THÍ NGHIỆM ÂM THANH SỐ</small></div></div><span>● PHÒNG LAB ĐANG MỞ</span></header><main>
-<section id="login" class="login"><div class="visual"><div class="rings"></div><div class="waveMark">∿</div><span class="chip c1">♫ ÂM THANH</span><span class="chip c2">〰 DAO ĐỘNG</span></div><div class="loginCard"><small class="eyebrow">KHOA HỌC TỰ NHIÊN 7 · CHỦ ĐỀ ÂM THANH</small><h1>Khám phá<br><em>thế giới âm thanh</em></h1><p>Chào mừng em đến với phòng thí nghiệm. Nhập thông tin để bắt đầu khám phá.</p><form id="loginForm"><label>Họ và tên<input id="name" required placeholder="Nhập họ và tên"></label><label>Lớp <small>(7/1 đến 7/20)</small><input id="class" required placeholder="Ví dụ: 7/5" maxlength="4"></label><div id="loginError" class="error"></div><button class="primary">BẮT ĐẦU THÍ NGHIỆM ↗</button></form><div class="privacy">◇ Không cần Gmail · Không cần mật khẩu</div></div></section>
-<section id="lab" class="hidden"><div class="welcome"><div><small class="eyebrow">TRUNG TÂM KHÁM PHÁ</small><h1>Xin chào, <em id="hello"></em>!</h1><p>Nhà khoa học lớp <b id="className"></b> đã sẵn sàng chưa?</p></div><button id="change" class="secondary">Đổi học sinh</button></div>
-<nav><button class="tab active" data-zone="z1">01 · Nghe & nhận biết</button><button class="tab" data-zone="z2">02 · Quan sát dao động</button><button class="tab" data-zone="z3">03 · Chạm để phát âm</button><button class="tab" data-zone="z4">04 · Máy đo sóng âm</button></nav>
-<section id="z1" class="zone active"><small class="eyebrow">TRẠM 01 / LẮNG NGHE</small><h2>Âm thanh đến từ đâu?</h2><p>Nhấn phát âm thanh, lắng nghe thật kỹ và đoán nguồn âm.</p><div class="panel player"><div class="orb">♫</div><div class="grow"><span class="tag" id="count">MẪU ÂM 01 / 04</span><h3 id="prompt">Mẫu âm thanh số 01</h3><p>Nhấn nút phát, sau đó nhập câu trả lời.</p></div><button id="playMystery" class="round">▶</button></div><div class="panel answer"><b>Em nghe thấy âm thanh gì?</b><div class="answerRow"><input id="soundAnswer" placeholder="Nhập câu trả lời..."><button id="checkSound" class="primary">Kiểm tra</button></div><p id="soundFeedback" class="feedback"></p><div class="progress"><i id="progress"></i></div><small>Gồm: tiếng nước chảy · tiếng ve kêu · đàn ghita · tiếng sáo.</small></div></section>
-<section id="z2" class="zone"><small class="eyebrow">TRẠM 02 / QUAN SÁT</small><h2>Vật nào đang dao động?</h2><p>Quan sát video thực tế, chú ý bộ phận rung động khi âm thanh được tạo ra, sau đó nhập câu trả lời.</p><div class="cards observation-cards">
-<article class="panel observation-card"><div class="video-frame"><video class="observation-video" controls playsinline preload="metadata" loop><source src="assets/Mat-trong.mp4" type="video/mp4">Trình duyệt không hỗ trợ video.</video><span class="video-caption">Quan sát mặt trống rung khi phát ra âm</span></div><h3>Tiếng trống</h3><p>Khi trống phát ra âm, bộ phận nào dao động?</p><input data-answer="mặt trống|màng trống" placeholder="Nhập bộ phận dao động"><button class="check">Kiểm tra</button><p class="feedback" aria-live="polite"></p></article>
-<article class="panel observation-card"><div class="video-frame"><video class="observation-video" controls playsinline preload="metadata" loop><source src="assets/Con-muoi.mp4" type="video/mp4">Trình duyệt không hỗ trợ video.</video><span class="video-caption">Quan sát cánh muỗi đập nhanh</span></div><h3>Tiếng muỗi vo ve</h3><p>Bộ phận nào của muỗi dao động nhanh tạo ra tiếng vo ve?</p><input data-answer="cánh muỗi|đôi cánh|cánh" placeholder="Nhập bộ phận dao động"><button class="check">Kiểm tra</button><p class="feedback" aria-live="polite"></p></article>
-<article class="panel observation-card"><div class="video-frame"><video class="observation-video" controls playsinline preload="metadata" loop><source src="assets/Day-dan.mp4" type="video/mp4">Trình duyệt không hỗ trợ video.</video><span class="video-caption">Quan sát dây đàn rung sau khi gảy</span></div><h3>Tiếng đàn ghita</h3><p>Khi gảy đàn, bộ phận nào dao động tạo ra âm?</p><input data-answer="dây đàn|sợi dây đàn|dây" placeholder="Nhập bộ phận dao động"><button class="check">Kiểm tra</button><p class="feedback" aria-live="polite"></p></article>
-<article class="panel observation-card"><div class="video-frame"><video class="observation-video" controls playsinline preload="metadata" loop><source src="assets/La-cay.mp4" type="video/mp4">Trình duyệt không hỗ trợ video.</video><span class="video-caption">Quan sát cành và lá đung đưa trong gió</span></div><h3>Tiếng lá cây xào xạc</h3><p>Khi có tiếng lá cây xào xạc, bộ phận nào đang chuyển động, va chạm?</p><input data-answer="lá cây|cành lá|lá|cành cây" placeholder="Nhập bộ phận chuyển động"><button class="check">Kiểm tra</button><p class="feedback" aria-live="polite"></p></article>
-</div><p class="video-note">Mẹo quan sát: nhấn nút phát để xem video và bật âm thanh bằng biểu tượng loa trên thanh điều khiển. Có thể tạm dừng hoặc xem lại để nhận ra bộ phận đang dao động.</p></section>
 
-<section id="z3" class="zone">
-  <small class="eyebrow">TRẠM 03 / TƯƠNG TÁC</small>
-  <h2>Chạm đúng – âm thanh vang lên</h2>
-  <p>Hãy chạm chính xác vào bộ phận đang dao động. Chạm sai vị trí sẽ không phát ra âm thanh.</p>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phòng thí nghiệm Âm thanh | THCS Nguyễn Trãi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-  <div class="touch-instruction">
-    ✋ Nhiệm vụ: Tìm đúng bộ phận tạo ra âm thanh!
-  </div>
+<header>
+<div class="brand">
+<img src="assets/logo-thcs-nguyen-trai.png" alt="Logo Trường THCS Nguyễn Trãi" onerror="this.style.display='none'">
+<div>
+<b>TRƯỜNG THCS NGUYỄN TRÃI</b>
+<small>PHÒNG THÍ NGHIỆM ÂM THANH SỐ</small>
+</div>
+</div>
+<span>● PHÒNG LAB ĐANG MỞ</span>
+</header>
 
-  <div class="cards touch">
+<main>
 
-    <!-- THÍ NGHIỆM A: ĐÀN GHITA -->
-    <article class="panel touch-card">
-      <span class="tag">THỬ NGHIỆM A</span>
-      <h3>Đàn ghita</h3>
-      <p>Chạm vào một trong các dây đàn.</p>
+<section id="login" class="login">
+<div class="visual">
+<div class="rings"></div>
+<div class="waveMark">∿</div>
+<span class="chip c1">♫ ÂM THANH</span>
+<span class="chip c2">〰 DAO ĐỘNG</span>
+</div>
 
-      <div class="instrument-stage" data-instrument="guitar">
-        <img src="assets/guitar-real.jpg"
-             alt="Đàn ghita thực tế"
-             draggable="false">
+<div class="loginCard">
+<small class="eyebrow">KHOA HỌC TỰ NHIÊN 7 · CHỦ ĐỀ ÂM THANH</small>
+<h1>Khám phá<br><em>thế giới âm thanh</em></h1>
+<p>Chào mừng em đến với phòng thí nghiệm. Nhập thông tin để bắt đầu khám phá.</p>
 
-        <button class="hotspot guitar-strings"
-                data-correct="true"
-                aria-label="Chạm vào dây đàn"></button>
-      </div>
+<form id="loginForm">
+<label>Họ và tên
+<input id="name" required placeholder="Nhập họ và tên">
+</label>
 
-      <div class="feedback" aria-live="polite"></div>
-      <small>Bộ phận dao động: dây đàn</small>
-    </article>
+<label>Lớp <small>(7/1 đến 7/20)</small>
+<input id="class" required placeholder="Ví dụ: 7/5" maxlength="4">
+</label>
 
-    <!-- THÍ NGHIỆM B: TRỐNG -->
-    <article class="panel touch-card">
-      <span class="tag">THỬ NGHIỆM B</span>
-      <h3>Trống</h3>
-      <p>Chạm vào chính giữa mặt trống.</p>
+<div id="loginError" class="error"></div>
+<button class="primary">BẮT ĐẦU THÍ NGHIỆM ↗</button>
+</form>
 
-      <div class="instrument-stage" data-instrument="drum">
-        <img src="assets/drum-real.jpg"
-             alt="Mặt trống thực tế"
-             draggable="false">
-
-        <button class="hotspot drum-head"
-                data-correct="true"
-                aria-label="Chạm vào mặt trống"></button>
-      </div>
-
-      <div class="feedback" aria-live="polite"></div>
-      <small>Bộ phận dao động: mặt trống</small>
-    </article>
-
-    <!-- THÍ NGHIỆM C: LOA -->
-    <article class="panel touch-card">
-      <span class="tag">THỬ NGHIỆM C</span>
-      <h3>Loa phát thanh</h3>
-      <p>Chạm vào màng loa.</p>
-
-      <div class="instrument-stage" data-instrument="speaker">
-        <img src="assets/speaker-real.jpg"
-             alt="Màng loa thực tế"
-             draggable="false">
-
-        <button class="hotspot speaker-cone"
-                data-correct="true"
-                aria-label="Chạm vào màng loa"></button>
-      </div>
-
-      <div class="feedback" aria-live="polite"></div>
-      <small>Bộ phận dao động: màng loa</small>
-    </article>
-
-  </div>
+<div class="privacy">◇ Không cần Gmail · Không cần mật khẩu</div>
+</div>
 </section>
-<small class="eyebrow">TRẠM 03 / TƯƠNG TÁC</small><h2>Chạm đúng – âm thanh vang lên</h2><p>Nhấn trực tiếp vào bộ phận được yêu cầu để nghe âm thanh.</p><div class="cards touch">
-<article class="panel"><span class="tag">THỬ NGHIỆM A</span><h3>Đàn ghita</h3><p>Nhấn vào dây đàn</p><button class="instrument" data-sound="guitar"><span>🎸</span><b>NHẤN VÀO DÂY ĐÀN</b></button><small>Bộ phận dao động: dây đàn</small></article>
-<article class="panel"><span class="tag">THỬ NGHIỆM B</span><h3>Trống</h3><p>Nhấn vào mặt trống</p><button class="instrument" data-sound="drum"><span class="drumBig">🥁</span><b>NHẤN MẶT TRỐNG</b></button><small>Bộ phận dao động: mặt trống</small></article>
-<article class="panel"><span class="tag">THỬ NGHIỆM C</span><h3>Loa phát thanh</h3><p>Nhấn vào màng loa</p><button class="instrument" data-sound="speaker"><span class="speaker">◉</span><b>NHẤN MÀNG LOA</b></button><small>Bộ phận dao động: màng loa</small></article></div></section>
-<section id="z4" class="zone"><small class="eyebrow">TRẠM 04 / ĐO ĐẠC</small><h2>Máy đo sóng âm</h2><p>Điều chỉnh độ to và độ cao để quan sát đồ thị sóng.</p><div class="panel scope"><div class="scopeHead"><b>● OSCILLOSCOPE · CH1 AUDIO SIGNAL</b><span id="readout">BIÊN ĐỘ 50% · TẦN SỐ 4 Hz</span></div><canvas id="wave" width="1000" height="340"></canvas><div class="controls"><div class="control"><label>🔊 ĐỘ TO <b id="ampValue">50%</b></label><input id="amp" type="range" min="10" max="100" value="50"><small>Âm nhỏ ← → Âm lớn</small><p>Tăng độ to → biên độ sóng tăng.</p></div><div class="control"><label>🎵 ĐỘ CAO <b id="freqValue">4</b></label><input id="freq" type="range" min="1" max="12" value="4"><small>Âm thấp ← → Âm cao</small><p>Tăng độ cao → tần số (số dao động mỗi giây) tăng.</p></div></div><button id="playTone" class="primary">▶ Nghe âm theo cài đặt</button></div><div class="remember"><b>✦ GHI NHỚ</b><p>Âm được tạo ra khi vật dao động. Biên độ dao động liên quan đến độ to của âm; tần số dao động liên quan đến độ cao của âm.</p></div></section>
-<footer>PHÒNG THÍ NGHIỆM ÂM THANH · KHTN 7 <span>TRƯỜNG THCS NGUYỄN TRÃI</span></footer></section></main><script src="app.js?v=2" defer></script></body></html>
+
+<section id="lab" class="hidden">
+
+<div class="welcome">
+<div>
+<small class="eyebrow">TRUNG TÂM KHÁM PHÁ</small>
+<h1>Xin chào, <em id="hello"></em>!</h1>
+<p>Nhà khoa học lớp <b id="className"></b> đã sẵn sàng chưa?</p>
+</div>
+<button id="change" class="secondary">Đổi học sinh</button>
+</div>
+
+<nav>
+<button class="tab active" data-zone="z1">01 · Nghe & nhận biết</button>
+<button class="tab" data-zone="z2">02 · Quan sát dao động</button>
+<button class="tab" data-zone="z3">03 · Chạm để phát âm</button>
+<button class="tab" data-zone="z4">04 · Máy đo sóng âm</button>
+</nav>
+
+<!-- TRẠM 01 -->
+<section id="z1" class="zone active">
+<small class="eyebrow">TRẠM 01 / LẮNG NGHE</small>
+<h2>Âm thanh đến từ đâu?</h2>
+<p>Nhấn phát âm thanh, lắng nghe thật kỹ và đoán nguồn âm.</p>
+
+<div class="panel player">
+<div class="orb">♫</div>
+<div class="grow">
+<span class="tag" id="count">MẪU ÂM 01 / 04</span>
+<h3 id="prompt">Mẫu âm thanh số 01</h3>
+<p>Nhấn nút phát, sau đó nhập câu trả lời.</p>
+</div>
+<button id="playMystery" class="round">▶</button>
+</div>
+
+<div class="panel answer">
+<b>Em nghe thấy âm thanh gì?</b>
+<div class="answerRow">
+<input id="soundAnswer" placeholder="Nhập câu trả lời...">
+<button id="checkSound" class="primary">Kiểm tra</button>
+</div>
+<p id="soundFeedback" class="feedback"></p>
+<div class="progress"><i id="progress"></i></div>
+<small>Gồm: tiếng nước chảy · tiếng ve kêu · đàn ghita · tiếng sáo.</small>
+</div>
+</section>
+
+<!-- TRẠM 02 -->
+<section id="z2" class="zone">
+<small class="eyebrow">TRẠM 02 / QUAN SÁT</small>
+<h2>Vật nào đang dao động?</h2>
+<p>Quan sát video thực tế, chú ý bộ phận rung động khi âm thanh được tạo ra, sau đó nhập câu trả lời.</p>
+
+<div class="cards observation-cards">
+
+<article class="panel observation-card">
+<div class="video-frame">
+<video class="observation-video" controls playsinline preload="metadata" loop>
+<source src="assets/Mat-trong.mp4" type="video/mp4">
+Trình duyệt không hỗ trợ video.
+</video>
+<span class="video-caption">Quan sát mặt trống rung khi phát ra âm</span>
+</div>
+<h3>Tiếng trống</h3>
+<p>Khi trống phát ra âm, bộ phận nào dao động?</p>
+<input data-answer="mặt trống|màng trống" placeholder="Nhập bộ phận dao động">
+<button class="check">Kiểm tra</button>
+<p class="feedback" aria-live="polite"></p>
+</article>
+
+<article class="panel observation-card">
+<div class="video-frame">
+<video class="observation-video" controls playsinline preload="metadata" loop>
+<source src="assets/Con-muoi.mp4" type="video/mp4">
+Trình duyệt không hỗ trợ video.
+</video>
+<span class="video-caption">Quan sát cánh muỗi đập nhanh</span>
+</div>
+<h3>Tiếng muỗi vo ve</h3>
+<p>Bộ phận nào của muỗi dao động nhanh tạo ra tiếng vo ve?</p>
+<input data-answer="cánh muỗi|đôi cánh|cánh" placeholder="Nhập bộ phận dao động">
+<button class="check">Kiểm tra</button>
+<p class="feedback" aria-live="polite"></p>
+</article>
+
+<article class="panel observation-card">
+<div class="video-frame">
+<video class="observation-video" controls playsinline preload="metadata" loop>
+<source src="assets/Day-dan.mp4" type="video/mp4">
+Trình duyệt không hỗ trợ video.
+</video>
+<span class="video-caption">Quan sát dây đàn rung sau khi gảy</span>
+</div>
+<h3>Tiếng đàn ghita</h3>
+<p>Khi gảy đàn, bộ phận nào dao động tạo ra âm?</p>
+<input data-answer="dây đàn|sợi dây đàn|dây" placeholder="Nhập bộ phận dao động">
+<button class="check">Kiểm tra</button>
+<p class="feedback" aria-live="polite"></p>
+</article>
+
+<article class="panel observation-card">
+<div class="video-frame">
+<video class="observation-video" controls playsinline preload="metadata" loop>
+<source src="assets/La-cay.mp4" type="video/mp4">
+Trình duyệt không hỗ trợ video.
+</video>
+<span class="video-caption">Quan sát cành và lá đung đưa trong gió</span>
+</div>
+<h3>Tiếng lá cây xào xạc</h3>
+<p>Khi có tiếng lá cây xào xạc, bộ phận nào đang chuyển động, va chạm?</p>
+<input data-answer="lá cây|cành lá|lá|cành cây" placeholder="Nhập bộ phận chuyển động">
+<button class="check">Kiểm tra</button>
+<p class="feedback" aria-live="polite"></p>
+</article>
+
+</div>
+
+<p class="video-note">Mẹo quan sát: nhấn nút phát để xem video và bật âm thanh bằng biểu tượng loa trên thanh điều khiển. Có thể tạm dừng hoặc xem lại để nhận ra bộ phận đang dao động.</p>
+</section>
+
+<!-- TRẠM 03: PHẦN TƯƠNG TÁC MỚI -->
+<section id="z3" class="zone">
+
+<small class="eyebrow">TRẠM 03 / TƯƠNG TÁC</small>
+<h2>Chạm đúng – âm thanh vang lên</h2>
+<p>Hãy chạm chính xác vào bộ phận đang dao động. Chạm sai vị trí sẽ không phát ra âm thanh.</p>
+
+<div class="touch-instruction">
+✋ Nhiệm vụ: Tìm đúng bộ phận tạo ra âm thanh!
+</div>
+
+<div class="cards touch">
+
+<!-- THÍ NGHIỆM A: ĐÀN GHITA -->
+<article class="panel touch-card">
+<span class="tag">THỬ NGHIỆM A</span>
+<h3>Đàn ghita</h3>
+<p>Chạm vào một trong các dây đàn.</p>
+
+<div class="instrument-stage" data-instrument="guitar">
+<img src="assets/guitar-real.jpg"
+alt="Đàn ghita thực tế"
+draggable="false">
+
+<button class="hotspot guitar-strings"
+data-correct="true"
+aria-label="Chạm vào dây đàn"></button>
+</div>
+
+<div class="feedback" aria-live="polite"></div>
+<small>Bộ phận dao động: dây đàn</small>
+</article>
+
+<!-- THÍ NGHIỆM B: TRỐNG -->
+<article class="panel touch-card">
+<span class="tag">THỬ NGHIỆM B</span>
+<h3>Trống</h3>
+<p>Chạm vào chính giữa mặt trống.</p>
+
+<div class="instrument-stage" data-instrument="drum">
+<img src="assets/drum-real.jpg"
+alt="Mặt trống thực tế"
+draggable="false">
+
+<button class="hotspot drum-head"
+data-correct="true"
+aria-label="Chạm vào mặt trống"></button>
+</div>
+
+<div class="feedback" aria-live="polite"></div>
+<small>Bộ phận dao động: mặt trống</small>
+</article>
+
+<!-- THÍ NGHIỆM C: LOA -->
+<article class="panel touch-card">
+<span class="tag">THỬ NGHIỆM C</span>
+<h3>Loa phát thanh</h3>
+<p>Chạm vào màng loa.</p>
+
+<div class="instrument-stage" data-instrument="speaker">
+<img src="assets/speaker-real.jpg"
+alt="Màng loa thực tế"
+draggable="false">
+
+<button class="hotspot speaker-cone"
+data-correct="true"
+aria-label="Chạm vào màng loa"></button>
+</div>
+
+<div class="feedback" aria-live="polite"></div>
+<small>Bộ phận dao động: màng loa</small>
+</article>
+
+</div>
+</section>
+
+<!-- TRẠM 04 -->
+<section id="z4" class="zone">
+<small class="eyebrow">TRẠM 04 / ĐO ĐẠC</small>
+<h2>Máy đo sóng âm</h2>
+<p>Điều chỉnh độ to và độ cao để quan sát đồ thị sóng.</p>
+
+<div class="panel scope">
+<div class="scopeHead">
+<b>● OSCILLOSCOPE · CH1 AUDIO SIGNAL</b>
+<span id="readout">BIÊN ĐỘ 50% · TẦN SỐ 4 Hz</span>
+</div>
+
+<canvas id="wave" width="1000" height="340"></canvas>
+
+<div class="controls">
+<div class="control">
+<label>🔊 ĐỘ TO <b id="ampValue">50%</b></label>
+<input id="amp" type="range" min="10" max="100" value="50">
+<small>Âm nhỏ ← → Âm lớn</small>
+<p>Tăng độ to → biên độ sóng tăng.</p>
+</div>
+
+<div class="control">
+<label>🎵 ĐỘ CAO <b id="freqValue">4</b></label>
+<input id="freq" type="range" min="1" max="12" value="4">
+<small>Âm thấp ← → Âm cao</small>
+<p>Tăng độ cao → tần số (số dao động mỗi giây) tăng.</p>
+</div>
+</div>
+
+<button id="playTone" class="primary">▶ Nghe âm theo cài đặt</button>
+</div>
+
+<div class="remember">
+<b>✦ GHI NHỚ</b>
+<p>Âm được tạo ra khi vật dao động. Biên độ dao động liên quan đến độ to của âm; tần số dao động liên quan đến độ cao của âm.</p>
+</div>
+</section>
+
+<footer>
+PHÒNG THÍ NGHIỆM ÂM THANH · KHTN 7
+<span>TRƯỜNG THCS NGUYỄN TRÃI</span>
+</footer>
+
+</section>
+</main>
+
+<script src="app.js?v=2" defer></script>
+</body>
+</html>
