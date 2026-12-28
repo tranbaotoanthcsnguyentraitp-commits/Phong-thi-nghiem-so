@@ -10,6 +10,71 @@ let task = 0;
 let done = new Set();
 let currentRecording = null;
 
+// ============================================================
+// THỐNG KÊ KẾT QUẢ HỌC SINH QUA GOOGLE SHEETS
+// Dán đường dẫn Apps Script có đuôi /exec vào hằng số bên dưới.
+// ============================================================
+const google_sheet = 'https://script.google.com/macros/s/AKfycbz094WmNq5yinRkAxRdUI7mbWB_eMp4rNXaIznvT54mA6E6dfobMZ7H3APsFkMX0FTf/exec';
+let currentStudent = null;
+let currentSessionId = null;
+let sessionStartedAt = null;
+
+function createSessionId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return 'PHIEN-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+function sendStudentEvent(eventName, station, item, answer, result, details = '') {
+  if (!currentStudent || !currentSessionId) return;
+
+  if (!google_sheet ||
+      google_sheet.includes('DAN_DUONG_DAN')) {
+    console.warn('Chưa cấu hình đường dẫn Google Apps Script /exec.');
+    return;
+  }
+
+  const now = new Date();
+  const payload = {
+    timestamp: now.toISOString(),
+    name: currentStudent.name,
+    className: currentStudent.className,
+    sessionId: currentSessionId,
+    sessionStartedAt: sessionStartedAt,
+    elapsedSeconds: sessionStartedAt
+      ? Math.max(0, Math.round((now.getTime() - sessionStartedAt) / 1000))
+      : 0,
+    event: eventName,
+    station: station || '',
+    item: item || '',
+    answer: answer == null ? '' : String(answer),
+    result: result || '',
+    details: details || ''
+  };
+
+  // Apps Script nhận dữ liệu dạng text/plain; no-cors phù hợp với Web App.
+  fetch(google_sheet, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    keepalive: true
+  }).catch(error => {
+    console.error('Không gửi được dữ liệu thống kê:', error);
+  });
+}
+
+function finishStudentSession() {
+  if (!currentStudent || !currentSessionId) return;
+  sendStudentEvent(
+    'Kết thúc phiên', '', '', '', 'Đã kết thúc',
+    'Học sinh rời khỏi phiên học tập.'
+  );
+}
+
+window.addEventListener('pagehide', finishStudentSession);
+
 const soundFiles = [
   'assets/Tieng-nuoc-chay.mp3',
   'assets/Tieng-ve-keu.mp3',
@@ -170,8 +235,18 @@ $('loginForm').addEventListener('submit', e => {
     return;
   }
 
+  // Tạo phiên mới cho mỗi lần học sinh bắt đầu.
+  currentStudent = { name, className };
+  currentSessionId = createSessionId();
+  sessionStartedAt = Date.now();
+
   $('hello').textContent = name;
   $('className').textContent = className;
+
+  sendStudentEvent(
+    'Đăng nhập', '', '', '', 'Bắt đầu học',
+    'Học sinh bắt đầu phiên học tập tại Phòng thí nghiệm Âm thanh.'
+  );
   $('login').classList.add('hidden');
   $('lab').classList.remove('hidden');
   window.scrollTo(0, 0);
@@ -179,6 +254,10 @@ $('loginForm').addEventListener('submit', e => {
 
 $('change').onclick = () => {
   stopRecording();
+  finishStudentSession();
+  currentStudent = null;
+  currentSessionId = null;
+  sessionStartedAt = null;
   $('lab').classList.add('hidden');
   $('login').classList.remove('hidden');
 };
@@ -210,7 +289,9 @@ document.querySelectorAll('.tab').forEach(button => {
 // ------------------------------------------------------------
 
 $('checkSound').onclick = () => {
-  const value = $('soundAnswer').value.toLocaleLowerCase('vi').trim();
+  const questionIndex = task;
+  const studentAnswer = $('soundAnswer').value.trim();
+  const value = studentAnswer.toLocaleLowerCase('vi').trim();
 
   const aliases = [
     ['nước chảy', 'tiếng nước', 'nước'],
@@ -219,7 +300,11 @@ $('checkSound').onclick = () => {
     ['tiếng sáo', 'thổi sáo', 'sáo']
   ];
 
-  if (aliases[task].some(answer => value.includes(answer))) {
+  if (aliases[questionIndex].some(answer => value.includes(answer))) {
+    sendStudentEvent(
+      'Trả lời', 'Trạm 01', 'Mẫu âm thanh ' + String(questionIndex + 1).padStart(2, '0'),
+      studentAnswer, 'Đúng', 'Nhận biết nguồn âm.'
+    );
     done.add(task);
     stopRecording();
 
@@ -240,6 +325,10 @@ $('checkSound').onclick = () => {
       setTimeout(showTask, 1000);
     }
   } else {
+    sendStudentEvent(
+      'Trả lời', 'Trạm 01', 'Mẫu âm thanh ' + String(questionIndex + 1).padStart(2, '0'),
+      studentAnswer, 'Chưa đúng', 'Nhận biết nguồn âm.'
+    );
     $('soundFeedback').textContent =
       'Chưa chính xác. Em hãy nghe lại và thử thêm nhé.';
     $('soundFeedback').style.color = '#ffad8e';
@@ -255,14 +344,26 @@ document.querySelectorAll('.check').forEach(button => {
     const card = button.closest('article');
     const input = card.querySelector('input');
     const feedback = card.querySelector('.feedback');
-    const value = input.value.toLocaleLowerCase('vi').trim();
+    const studentAnswer = input.value.trim();
+    const value = studentAnswer.toLocaleLowerCase('vi').trim();
     const answers = input.dataset.answer.split('|');
+    const heading = card.querySelector('h3, h4, h2');
+    const itemName = heading ? heading.textContent.trim() : 'Nội dung quan sát';
+    const cardIndex = Array.from(document.querySelectorAll('.check')).indexOf(button) + 1;
 
     if (answers.some(answer => value === answer || value.includes(answer))) {
+      sendStudentEvent(
+        'Trả lời', 'Trạm 02', itemName || ('Câu quan sát ' + cardIndex),
+        studentAnswer, 'Đúng', 'Xác định bộ phận dao động.'
+      );
       feedback.textContent =
         '✓ Chính xác! Em đã xác định đúng bộ phận dao động.';
       feedback.style.color = '#65e0b0';
     } else {
+      sendStudentEvent(
+        'Trả lời', 'Trạm 02', itemName || ('Câu quan sát ' + cardIndex),
+        studentAnswer, 'Chưa đúng', 'Xác định bộ phận dao động.'
+      );
       feedback.textContent =
         'Em quan sát lại hình và thử suy nghĩ xem bộ phận nào đang rung nhé.';
       feedback.style.color = '#ffad8e';
@@ -310,6 +411,16 @@ function playTouchSound(type, stage) {
   stage.classList.add('is-vibrating');
 
   const feedback = stage.parentElement.querySelector('.feedback');
+  const instrumentNames = {
+    guitar: 'Dây đàn ghita',
+    drum: 'Mặt trống',
+    speaker: 'Màng loa'
+  };
+
+  sendStudentEvent(
+    'Tương tác', 'Trạm 03', instrumentNames[type] || type,
+    'Chạm đúng bộ phận dao động', 'Đúng', 'Phát âm thanh tương ứng.'
+  );
 
   feedback.textContent = '✓ Chính xác! Em đã chạm đúng bộ phận dao động.';
   feedback.style.color = '#65e0b0';
@@ -349,6 +460,16 @@ document.querySelectorAll('.instrument-stage').forEach(stage => {
   // Chạm sai vị trí
   stage.addEventListener('click', () => {
     stopTouchAudio();
+
+    const instrumentNames = {
+      guitar: 'Đàn ghita',
+      drum: 'Trống',
+      speaker: 'Loa phát thanh'
+    };
+    sendStudentEvent(
+      'Tương tác', 'Trạm 03', instrumentNames[stage.dataset.instrument] || 'Nhạc cụ',
+      'Chạm sai vị trí', 'Chưa đúng', 'Chạm ngoài vùng bộ phận dao động.'
+    );
 
     feedback.textContent =
       '✗ Chưa đúng! Em hãy tìm bộ phận đang dao động nhé.';
@@ -799,6 +920,23 @@ $('amp').addEventListener('input', updateContinuousTone);
 
 // Khi thay đổi độ cao, âm thanh thay đổi ngay
 $('freq').addEventListener('input', updateContinuousTone);
+
+// Ghi nhận giá trị cuối cùng khi học sinh thả thanh điều chỉnh.
+$('amp').addEventListener('change', () => {
+  sendStudentEvent(
+    'Điều chỉnh', 'Trạm 04', 'Độ to / Biên độ',
+    $('amp').value + '%', 'Đã điều chỉnh',
+    'Tần số tại thời điểm điều chỉnh: ' + $('freq').value + ' Hz.'
+  );
+});
+
+$('freq').addEventListener('change', () => {
+  sendStudentEvent(
+    'Điều chỉnh', 'Trạm 04', 'Độ cao / Tần số',
+    $('freq').value + ' Hz', 'Đã điều chỉnh',
+    'Biên độ tại thời điểm điều chỉnh: ' + $('amp').value + '%.'
+  );
+});
 
 // Dừng âm thanh khi chuyển sang trạm khác
 document.querySelectorAll('.tab').forEach(tab => {
