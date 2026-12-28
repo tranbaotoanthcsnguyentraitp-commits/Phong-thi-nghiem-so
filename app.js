@@ -601,7 +601,7 @@ function draw() {
     const labelY = Math.max(22, peakY - 12);
 
     cx.fillText(
-        'A = ' + Math.round(amplitudePx) + ' px',
+        'A = ' + Math.round(amplitudePx),
         arrowX + 14,
         labelY
     );
@@ -646,7 +646,7 @@ function draw() {
 
     $('readout').textContent =
         'BIÊN ĐỘ: ' + amplitudePercent +
-        '% (' + Math.round(amplitudePx) + ' px)' +
+        '% (' + Math.round(amplitudePx))' +
         '  ·  TẦN SỐ: ' + frequency + ' Hz';
 }
 
