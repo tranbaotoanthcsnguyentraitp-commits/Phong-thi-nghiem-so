@@ -475,3 +475,194 @@ document.querySelectorAll('.observation-video').forEach(video => {
 // Hiển thị mẫu âm thanh đầu tiên khi trang được tải.
 showTask();
 draw();
+
+
+/* =========================================================
+   NÂNG CẤP TRẠM 04: HIỂN THỊ BIÊN ĐỘ VÀ TẦN SỐ TRỰC QUAN
+   Giữ nguyên các chức năng và dữ liệu hiện có.
+   ========================================================= */
+
+function draw() {
+    const width = cv.width;
+    const height = cv.height;
+
+    const amplitudePercent = Number($('amp').value);
+    const frequency = Number($('freq').value);
+
+    const amplitude = amplitudePercent / 100;
+    const centerY = height / 2;
+    const amplitudePx = amplitude * height * 0.39;
+
+    cx.clearRect(0, 0, width, height);
+
+    // 1. NỀN ĐỒ THỊ
+    cx.fillStyle = '#061a29';
+    cx.fillRect(0, 0, width, height);
+
+    // 2. LƯỚI TỌA ĐỘ
+    cx.strokeStyle = '#18394c';
+    cx.lineWidth = 1;
+
+    for (let x = 0; x <= width; x += 50) {
+        cx.beginPath();
+        cx.moveTo(x, 0);
+        cx.lineTo(x, height);
+        cx.stroke();
+    }
+
+    for (let y = 0; y <= height; y += 34) {
+        cx.beginPath();
+        cx.moveTo(0, y);
+        cx.lineTo(width, y);
+        cx.stroke();
+    }
+
+    // 3. ĐƯỜNG CÂN BẰNG
+    cx.strokeStyle = '#3d7180';
+    cx.lineWidth = 2;
+    cx.setLineDash([8, 7]);
+
+    cx.beginPath();
+    cx.moveTo(0, centerY);
+    cx.lineTo(width, centerY);
+    cx.stroke();
+
+    cx.setLineDash([]);
+
+    // 4. ĐÁNH DẤU CÁC CHU KỲ
+    const cycleWidth = width / frequency;
+
+    cx.strokeStyle = 'rgba(182,156,255,0.35)';
+    cx.lineWidth = 1;
+
+    for (let i = 0; i <= frequency; i++) {
+        const x = i * cycleWidth;
+
+        cx.beginPath();
+        cx.moveTo(x, 0);
+        cx.lineTo(x, height);
+        cx.stroke();
+    }
+
+    // 5. VẼ SÓNG ÂM
+    cx.beginPath();
+
+    for (let x = 0; x <= width; x++) {
+        const angle = x / width * Math.PI * 2 * frequency;
+
+        const y = centerY -
+            Math.sin(angle) * amplitudePx;
+
+        if (x === 0) {
+            cx.moveTo(x, y);
+        } else {
+            cx.lineTo(x, y);
+        }
+    }
+
+    cx.shadowBlur = 15;
+    cx.shadowColor = '#53e5d2';
+    cx.strokeStyle = '#66e9d4';
+    cx.lineWidth = 4;
+    cx.stroke();
+    cx.shadowBlur = 0;
+
+    // 6. CHỈ BÁO BIÊN ĐỘ
+    const arrowX = 95;
+    const peakY = centerY - amplitudePx;
+
+    cx.strokeStyle = '#ffbf69';
+    cx.fillStyle = '#ffbf69';
+    cx.lineWidth = 2;
+    cx.setLineDash([5, 4]);
+
+    cx.beginPath();
+    cx.moveTo(arrowX, centerY);
+    cx.lineTo(arrowX, peakY);
+    cx.stroke();
+
+    cx.setLineDash([]);
+
+    // Mũi tên phía trên
+    cx.beginPath();
+    cx.moveTo(arrowX, peakY);
+    cx.lineTo(arrowX - 6, peakY + 10);
+    cx.lineTo(arrowX + 6, peakY + 10);
+    cx.closePath();
+    cx.fill();
+
+    // Mũi tên phía dưới
+    cx.beginPath();
+    cx.moveTo(arrowX, centerY);
+    cx.lineTo(arrowX - 6, centerY - 10);
+    cx.lineTo(arrowX + 6, centerY - 10);
+    cx.closePath();
+    cx.fill();
+
+    // Nhãn biên độ
+    cx.font = 'bold 15px Arial';
+    cx.textAlign = 'left';
+    cx.fillStyle = '#ffbf69';
+
+    const labelY = Math.max(22, peakY - 12);
+
+    cx.fillText(
+        'A = ' + Math.round(amplitudePx) + ' px',
+        arrowX + 14,
+        labelY
+    );
+
+    // 7. CHỈ BÁO TẦN SỐ VÀ CHU KỲ
+    const markerY = height - 18;
+
+    cx.strokeStyle = '#b69cff';
+    cx.fillStyle = '#b69cff';
+    cx.lineWidth = 2;
+
+    for (let i = 0; i < frequency; i++) {
+        const x1 = i * cycleWidth;
+        const x2 = (i + 1) * cycleWidth;
+
+        cx.beginPath();
+        cx.moveTo(x1, markerY);
+        cx.lineTo(x1, markerY - 9);
+        cx.stroke();
+
+        cx.beginPath();
+        cx.moveTo(x2, markerY);
+        cx.lineTo(x2, markerY - 9);
+        cx.stroke();
+    }
+
+    // Nhãn chu kỳ
+    cx.font = 'bold 14px Arial';
+    cx.textAlign = 'right';
+    cx.fillStyle = '#b69cff';
+
+    cx.fillText(
+        frequency + ' chu kỳ / 1 giây',
+        width - 15,
+        height - 30
+    );
+
+    // 8. CẬP NHẬT GIÁ TRỊ TRÊN GIAO DIỆN
+    $('ampValue').textContent = amplitudePercent + '%';
+
+    $('freqValue').textContent = frequency + ' Hz';
+
+    $('readout').textContent =
+        'BIÊN ĐỘ: ' + amplitudePercent +
+        '% (' + Math.round(amplitudePx) + ' px)' +
+        '  ·  TẦN SỐ: ' + frequency + ' Hz';
+}
+
+// Cập nhật ngay khi học sinh kéo thanh điều chỉnh
+$('amp').oninput = draw;
+$('freq').oninput = draw;
+
+// Vẽ lại khi thay đổi kích thước cửa sổ
+window.addEventListener('resize', draw);
+
+// Hiển thị đồ thị sau khi bổ sung
+draw();
+
